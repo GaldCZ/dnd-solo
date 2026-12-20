@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<style>html, body { margin: 0; background: #000; } svg { display: block; }</style>
+<script src="common.js"></script>
+</head>
+<body>
+<svg id="svg" width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Sám proti tlupě: z úkrytu v keřích hrdina sleduje, jak tlupa skřetů s pytli mizí mezi stromy.
+const C = window.CLIP, ink = C.ink;
+const svg = document.getElementById('svg');
+
+let forest = '';
+for (let i = 0; i < 16; i++) forest += C.pine(700 + i * 42 + C.rand(i + 3) * 18, 470 + C.rand(i + 4) * 20, 200 + C.rand(i + 6) * 120, i % 2 ? '#132219' : '#182a20');
+let far = '';
+for (let i = 0; i < 14; i++) far += C.pine(-20 + i * 55, 420, 90 + C.rand(i + 70) * 40, '#1b2c3a');
+
+svg.innerHTML = `
+<defs>${C.defs()}${C.skyDefs('#081028', '#1e2d58')}
+  <radialGradient id="moonlight" cx="1000" cy="120" r="700" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#9fb6d8" stop-opacity=".25"/><stop offset="1" stop-color="#9fb6d8" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="cam">
+  ${C.nightSky(7, { x: 1010, y: 110 })}
+  <rect width="1280" height="720" fill="url(#moonlight)"/>
+  ${far}
+  <path d="M -20 430 Q 500 400 1300 440 L 1300 720 L -20 720 Z" fill="#1d3524"/>
+  <path d="M 120 560 Q 640 500 1180 520" stroke="#2a4a30" stroke-width="40" fill="none" opacity=".6"/>
+  <g id="band"></g>
+  ${forest}
+  <g id="bush"></g>
+</g>
+${C.overlays()}
+${C.frame()}`;
+
+const band = document.getElementById('band'), bush = document.getElementById('bush'), cam = document.getElementById('cam');
+// tlupa: vpředu muž v plášti, pak skřeti s pytli, nakonec šaman
+const crew = [
+  { kind: 'man', delay: 0 },
+  ...[0, 1, 2, 3, 4].map((i) => ({ kind: 'gob', delay: 0.9 + i * 0.8 })),
+  { kind: 'shaman', delay: 5.2 },
+];
+
+window.render = (t) => {
+  C.twinkle(svg, t);
+  cam.setAttribute('transform', `translate(640 420) scale(${(1.04 + t * 0.004).toFixed(4)}) translate(-640 -420)`);
+  band.innerHTML = crew.map((c, i) => {
+    const x = 60 + (t - c.delay) * 85;
+    const y = 600 - (x - 60) * 0.07;
+    if (x < 60) return '';
+    const op = Math.max(0, Math.min(1, (940 - x) / 150));
+    const fig = c.kind === 'man'
+      ? C.person(x, y, 2.2, { robe: '#26242e', hair: '#26242e', run: t * 6 })
+      : C.goblin(x, y, 1.6, { walk: t * 7 + i, shaman: c.kind === 'shaman', sack: c.kind !== 'shaman' });
+    return `<g opacity="${op.toFixed(2)}">${fig}</g>`;
+  }).join('');
+  // keře v popředí, ze kterých hrdina kouká, se mírně pohupují
+  let b = '';
+  for (let i = 0; i < 9; i++) {
+    const x = -40 + i * 60, sway = Math.sin(t * 1.3 + i) * 5;
+    b += `<ellipse cx="${x + sway}" cy="${700 - C.rand(i + 20) * 40}" rx="${70 + C.rand(i) * 30}" ry="${60 + C.rand(i + 1) * 30}" fill="#0b1510" stroke="${ink}" stroke-width="3"/>`;
+  }
+  for (let i = 0; i < 7; i++) {
+    const x = 1000 + i * 55, sway = Math.sin(t * 1.1 + i * 2) * 5;
+    b += `<ellipse cx="${x + sway}" cy="${715 - C.rand(i + 40) * 30}" rx="${60 + C.rand(i + 41) * 30}" ry="${50 + C.rand(i + 42) * 20}" fill="#0b1510" stroke="${ink}" stroke-width="3"/>`;
+  }
+  bush.innerHTML = b;
+};
+window.render(0);
+</script>
+</body>
+</html>

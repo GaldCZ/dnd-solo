@@ -1,0 +1,480 @@
+/* Paleta: kámen hradní síně, pergamen, železitá inkoust, plamen pochodně. */
+:root {
+  --stone: #262d31;
+  --stone-2: #323a3e;
+  --stone-line: #4a5458;
+  --parchment: #ecdfc3;
+  --parchment-deep: #dccaa2;
+  --ink: #2b2118;
+  --ink-soft: #5a4a3a;
+  --torch: #c9953b;
+  --torch-bright: #e8b458;
+  --moss: #4f8a6e;
+  --blood: #a53d31;
+  --bone: #e9e4d8;
+
+  --serif: 'Alegreya', Georgia, serif;
+  --gothic: 'Grenze Gotisch', 'Alegreya', serif;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--stone);
+  color: var(--bone);
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.blackletter { font-family: var(--gothic); font-weight: 500; letter-spacing: 0.01em; }
+
+:focus-visible { outline: 2px solid var(--torch-bright); outline-offset: 3px; }
+
+/* ---------- tlačítka ---------- */
+
+.btn {
+  font: 500 1rem/1 var(--serif);
+  padding: 0.8rem 1.4rem;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.btn-primary { background: var(--torch); color: var(--ink); border-color: #a4762a; }
+.btn-primary:hover { background: var(--torch-bright); }
+.btn-ghost { background: transparent; color: inherit; border-color: currentColor; opacity: 0.8; }
+.btn-ghost:hover { opacity: 1; }
+
+.chip {
+  font: 0.8rem/1 var(--serif);
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  border: 0;
+  background: rgb(20 24 26 / 0.65);
+  color: var(--bone);
+  cursor: pointer;
+}
+
+/* ---------- tvorba postavy ---------- */
+
+.create {
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 4rem 1rem 5rem;
+}
+.create-head { max-width: 38rem; }
+.create-kicker { margin: 0; color: var(--torch); font-style: italic; }
+.create-head h1 {
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  line-height: 0.95;
+  margin: 0.3rem 0 1.2rem;
+  color: var(--parchment);
+}
+.create-intro { font-size: 1.2rem; margin: 0 0 2.5rem; color: #cfc6b4; }
+
+.create-form { display: grid; gap: 1.8rem; }
+
+.field { display: grid; gap: 0.4rem; max-width: 22rem; }
+.field span, .profs legend { font-weight: 700; }
+.field input {
+  font: 1.1rem var(--serif);
+  padding: 0.6rem 0.8rem;
+  background: var(--stone-2);
+  color: var(--bone);
+  border: 1px solid var(--stone-line);
+  border-radius: 3px;
+}
+
+.profs {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+.profs legend { margin-bottom: 0.6rem; }
+.prof {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+  background: var(--stone-2);
+  border-left: 3px solid var(--stone-line);
+  cursor: pointer;
+}
+.prof input { position: absolute; opacity: 0; pointer-events: none; }
+.prof strong { font-size: 1.2rem; }
+.prof.is-on { border-left-color: var(--torch); background: #3a3f3c; }
+.prof:has(input:focus-visible) { outline: 2px solid var(--torch-bright); }
+.prof-blurb { color: #cfc6b4; font-size: 0.95rem; }
+.prof-stats { display: flex; gap: 0.9rem; font-size: 0.9rem; color: #b8b0a0; }
+.prof-stats b { color: var(--parchment); }
+.prof-tags { font-size: 0.85rem; font-style: italic; color: var(--torch); }
+
+.rules { max-width: 38rem; margin: 0 0 1.6rem; color: #cfc6b4; border: 1px solid var(--stone-line); border-radius: 4px; background: var(--stone-2); }
+.rules summary { cursor: pointer; padding: 0.8rem 1rem; color: var(--parchment); font-weight: 700; font-size: 1.1rem; }
+.rules[open] summary { border-bottom: 1px solid var(--stone-line); }
+.rules-body { padding: 0.4rem 1rem 1rem; display: grid; gap: 0.2rem; }
+.rules-body h3 { margin: 0.8rem 0 0.2rem; font-size: 1rem; color: var(--torch); }
+.rules-body p { margin: 0.3rem 0; line-height: 1.55; }
+.rules-body ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+.rules-body li { margin: 0.2rem 0; }
+.rules-body b { color: var(--bone); }
+.create-form > .btn { justify-self: start; font-size: 1.15rem; padding: 1rem 1.8rem; }
+
+/* rozdělení bodů */
+.points { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; max-width: 26rem; }
+.points legend { font-weight: 700; margin-bottom: 0.4rem; }
+.points-left { font-weight: 400; font-style: italic; color: var(--moss); margin-left: 0.5rem; }
+.points-left.is-off { color: var(--torch-bright); }
+.stepper { display: grid; grid-template-columns: 1fr 2.4rem 3rem 2.4rem; align-items: center; gap: 0.3rem; }
+.stepper-name { font-size: 1.1rem; }
+.stepper button {
+  height: 2.4rem;
+  font: 700 1.2rem var(--serif);
+  color: var(--bone);
+  background: var(--stone-2);
+  border: 1px solid var(--stone-line);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper output { text-align: center; font-size: 1.5rem; font-weight: 700; color: var(--parchment); font-variant-numeric: tabular-nums; }
+.points-help { margin: 0.2rem 0 0; font-size: 0.9rem; color: #b8b0a0; }
+
+.stories { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.stories legend { font-weight: 700; margin-bottom: 0.5rem; }
+.story-pick { padding: 0.5rem 0.9rem; background: var(--stone-2); border-left: 3px solid var(--stone-line); cursor: pointer; }
+.story-pick input { position: absolute; opacity: 0; }
+.story-pick.is-on { border-left-color: var(--torch); }
+.story-pick:has(input:focus-visible) { outline: 2px solid var(--torch-bright); }
+
+.form-error { margin: 0; color: #e58a7e; }
+.notice { max-width: 38rem; padding: 0.8rem 1rem; border-left: 3px solid var(--torch); background: var(--stone-2); }
+.loading { padding: 4rem 1rem; text-align: center; color: #b8b0a0; font-style: italic; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- herní rozvržení ---------- */
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 2rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 4rem;
+  align-items: start;
+}
+.game-main { display: grid; gap: 0; }
+
+/* ---------- scéna (video) ---------- */
+
+.stage {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #151a1c;
+  border-radius: 4px 4px 0 0;
+}
+.stage video,
+.stage .stage-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stage-title {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 0.8rem;
+  margin: 0;
+  font-size: clamp(1.8rem, 4.5vw, 3rem);
+  color: var(--parchment);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.8);
+}
+.stage-controls { position: absolute; top: 0.7rem; right: 0.7rem; display: flex; gap: 0.4rem; }
+
+.ambient { position: absolute; inset: 0; background: var(--sky); }
+.mood-night  { --sky: radial-gradient(ellipse at 70% 20%, #3b4a63 0%, #1b2231 45%, #0f1319 100%); --glow: #9fb6d8; }
+.mood-fire   { --sky: radial-gradient(ellipse at 45% 95%, #b8612a 0%, #5a2a18 35%, #1c1413 80%); --glow: #f2a24a; }
+.mood-forest { --sky: radial-gradient(ellipse at 30% 30%, #34503d 0%, #1b2a21 50%, #0e1611 100%); --glow: #b7d59b; }
+.mood-cave   { --sky: radial-gradient(ellipse at 50% 50%, #2c2a2f 0%, #141316 70%); --glow: #8f8a99; }
+.mood-crypt  { --sky: radial-gradient(ellipse at 50% 70%, #2f6b4b 0%, #173226 35%, #0d1612 85%); --glow: #7ef0a8; }
+.mood-dawn   { --sky: linear-gradient(180deg, #5c6f94 0%, #c98e6e 55%, #e9c38a 100%); --glow: #fff0cf; }
+
+.fog {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(ellipse at center, rgb(255 255 255 / 0.10), transparent 60%);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.fog-b { animation-duration: 38s; animation-direction: alternate-reverse; opacity: 0.7; }
+@keyframes drift {
+  from { transform: translate(-12%, 6%) scale(1.1); }
+  to   { transform: translate(12%, -4%) scale(1.3); }
+}
+.embers {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle, var(--glow) 0 1px, transparent 2px),
+    radial-gradient(circle, var(--glow) 0 1px, transparent 2px);
+  background-size: 140px 180px, 90px 130px;
+  background-position: 0 0, 40px 60px;
+  opacity: 0.35;
+  animation: rise 18s linear infinite;
+}
+@keyframes rise { to { background-position: 0 -540px, 40px -330px; } }
+
+/* ---------- pergamen s vypravěčem ---------- */
+
+.page {
+  background: var(--parchment);
+  color: var(--ink);
+  padding: 2rem clamp(1.2rem, 4vw, 3rem) 2.5rem;
+  border-radius: 0 0 4px 4px;
+  box-shadow: inset 0 0 60px rgb(120 90 40 / 0.25);
+}
+.page:focus { outline: none; }
+
+.narration { max-width: 38rem; font-size: 1.15rem; line-height: 1.65; }
+.para { margin: 0 0 1rem; animation: ink-in 0.9s ease-out both; }
+.para:first-child::first-letter {
+  font-family: var(--gothic);
+  float: left;
+  font-size: 3.4em;
+  line-height: 0.85;
+  padding: 0.05em 0.1em 0 0;
+  color: #7a2a20;
+}
+@keyframes ink-in { from { opacity: 0; filter: blur(2px); } to { opacity: 1; filter: none; } }
+.hint { font-size: 0.9rem; font-style: italic; color: var(--ink-soft); }
+
+.choices {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 1.2rem 0 0;
+  border-top: 1px solid #c4ae82;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 38rem;
+}
+.choice {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  font: 500 1.08rem var(--serif);
+  text-align: left;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid #b89e6c;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.choice:hover { background: var(--parchment-deep); border-color: var(--ink-soft); }
+.choice-risk { font-size: 0.85rem; font-style: italic; color: var(--ink-soft); white-space: nowrap; }
+
+/* ---------- hod kostkou ---------- */
+
+.dice {
+  margin-top: 1.5rem;
+  padding: 1.4rem;
+  background: var(--stone);
+  color: var(--bone);
+  border-radius: 4px;
+  max-width: 38rem;
+}
+.dice-choice { margin: 0 0 1rem; font-style: italic; color: #cfc6b4; }
+.dice-body { display: flex; align-items: center; gap: 1.4rem; }
+
+.d6-pair { display: flex; gap: 0.6rem; flex: none; }
+.d6 { width: 4.2rem; height: 4.2rem; }
+.d6 rect { fill: var(--parchment); stroke: var(--torch); stroke-width: 3; }
+.d6 circle { fill: var(--ink); }
+.d6.is-rolling { animation: tumble 0.32s linear infinite; }
+.d6.is-rolling + .d6.is-rolling { animation-direction: reverse; animation-duration: 0.41s; }
+@keyframes tumble {
+  0% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(180deg) translateY(-6px); }
+  100% { transform: rotate(360deg) translateY(0); }
+}
+.success .d6 rect { stroke: var(--moss); }
+.failure .d6 rect { stroke: var(--blood); }
+
+.dice-math p { margin: 0; }
+.equation { font-size: 1.15rem; }
+.equation b { font-size: 1.5rem; color: var(--parchment); }
+.vs { color: #b8b0a0; }
+.chance { color: var(--torch); font-style: italic; margin-top: 0.3rem !important; }
+.verdict { font-family: var(--gothic); font-size: 1.8rem; margin-top: 0.2rem !important; }
+.success .verdict { color: #9fd3b7; }
+.failure .verdict { color: #e58a7e; }
+
+.dice-outcome { margin: 1.2rem 0 0; font-size: 1.1rem; line-height: 1.6; }
+.dice-damage { margin: 0.4rem 0 0; color: #e58a7e; }
+.dice-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.3rem; }
+.dice .btn-ghost { color: var(--bone); }
+
+/* ---------- konce ---------- */
+
+.ending-mark { font-family: var(--gothic); font-size: 1.6rem; margin: 0 0 0.8rem; }
+.ending-victory { color: #2f6b4b; }
+.ending-bittersweet { color: #8a5a1a; }
+.ending-defeat { color: #7a2a20; }
+.ending-actions { margin-top: 1.5rem; }
+
+/* ---------- deník postavy ---------- */
+
+.sheet {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  gap: 1.2rem;
+  font-size: 0.95rem;
+}
+.sheet-head h2 { font-family: var(--gothic); font-weight: 500; font-size: 2rem; margin: 0; color: var(--parchment); line-height: 1.1; }
+.sheet-head p { margin: 0.2rem 0 0; color: #b8b0a0; font-style: italic; }
+
+.attrs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border: 1px solid var(--stone-line); }
+.attrs div { padding: 0.6rem 0.4rem; text-align: center; }
+.attrs div + div { border-left: 1px solid var(--stone-line); }
+.attrs dt { font-size: 0.85rem; color: #b8b0a0; }
+.attrs dd { margin: 0; font-size: 1.6rem; font-weight: 700; color: var(--parchment); }
+
+.meter { display: grid; gap: 0.4rem; }
+.meter b { color: var(--parchment); font-size: 1.1rem; }
+.notches { display: flex; gap: 3px; }
+.notches i { flex: 1; height: 10px; background: var(--stone-2); border: 1px solid var(--stone-line); }
+.notches i.on { background: var(--moss); border-color: var(--moss); }
+.meter.is-low .notches i.on { background: var(--blood); border-color: var(--blood); }
+
+.journal summary { cursor: pointer; font-weight: 500; }
+.journal ol { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.6rem; max-height: 22rem; overflow: auto; }
+.journal li { display: grid; padding-left: 0.7rem; border-left: 2px solid var(--stone-line); }
+.j-scene { font-size: 0.8rem; color: #948c7e; }
+.j-roll { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.j-roll.ok { color: #9fd3b7; }
+.j-roll.ko { color: #e58a7e; }
+.sheet-quit { justify-self: start; font-size: 0.85rem; padding: 0.5rem 0.9rem; }
+
+/* ---------- mobil ---------- */
+
+@media (max-width: 860px) {
+  .game { grid-template-columns: 1fr; padding: 0 0 3rem; gap: 1.5rem; }
+  .stage, .page { border-radius: 0; }
+  .sheet { position: static; padding: 0 1rem; order: 2; }
+  .dice-body { gap: 1rem; }
+  .dice-body { flex-direction: column; align-items: flex-start; }
+  .d6 { width: 3.4rem; height: 3.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fog, .embers, .para, .d6.is-rolling { animation: none; }
+}
+
+/* ---------- zjištění a předměty ---------- */
+
+.gained {
+  max-width: 38rem;
+  margin: 0 0 1.2rem;
+  padding: 0.7rem 1rem;
+  border-left: 3px solid #7a2a20;
+  background: var(--parchment-deep);
+  animation: ink-in 0.6s ease-out both;
+}
+.gained-title { font-family: var(--gothic); font-size: 1.25rem; color: #7a2a20; }
+.gained ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+.gained li { margin: 0.15rem 0; }
+
+.knowledge h3 { margin: 0 0 0.4rem; font-size: 1rem; font-weight: 700; color: var(--parchment); }
+.knowledge ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
+.knowledge li { padding-left: 0.7rem; border-left: 2px solid var(--stone-line); line-height: 1.35; }
+.knowledge li.is-new { border-left-color: var(--torch); color: var(--parchment); }
+.knowledge-empty { margin: 0; color: #948c7e; font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .gained { animation: none; } }
+
+/* ---------- konec kapitoly a vzkaz ---------- */
+
+.ending-continued { color: #5a4a3a; }
+.note {
+  max-width: 34rem;
+  margin: 1.8rem 0 0;
+  padding: 1.4rem 1.6rem 1.2rem;
+  background: #f6eedb;
+  border: 1px solid #c4ae82;
+  box-shadow: 0 1px 0 #c4ae82, 4px 6px 0 -1px rgb(90 74 58 / 0.18);
+  font-style: italic;
+  line-height: 1.6;
+}
+.note p { margin: 0 0 0.8rem; white-space: pre-line; }
+.note p:last-child { margin-bottom: 0; }
+.note-from { font-family: var(--gothic); font-style: normal; font-size: 1.3rem; color: #7a2a20; }
+.btn-on-page { color: var(--ink-soft); border-color: #b89e6c; }
+
+.field-help { font-weight: 400 !important; font-size: 0.9rem; color: #b8b0a0; }
+
+/* ---------- kód hráče a chyby spojení ---------- */
+
+.player-code h3 { margin: 0; font-size: 1rem; font-weight: 700; color: var(--parchment); }
+.code-value { margin: 0.2rem 0; font-size: 1.5rem; font-weight: 700; letter-spacing: 0.06em; color: var(--torch-bright); font-variant-numeric: tabular-nums; }
+.code-help { margin: 0; font-size: 0.85rem; color: #b8b0a0; }
+.note-code { font-style: normal; border-top: 1px solid #c4ae82; padding-top: 0.7rem; }
+.note-code b { letter-spacing: 0.05em; }
+.code-entry { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: end; }
+.code-entry .field { flex: 1 1 10rem; }
+.code-entry .form-error { flex-basis: 100%; }
+.action-error {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.7rem 1rem;
+  background: #3e2a28;
+  color: #f2c4bc;
+  border-left: 3px solid var(--blood);
+  border-radius: 3px;
+}
+.action-error button { background: none; border: 0; color: inherit; cursor: pointer; font-size: 1rem; }
+.choice:disabled { opacity: 0.6; cursor: progress; }
+/* při posunu na video nechat místo pro lištu testovací hry v administraci */
+.playtest .stage-anchor { scroll-margin-top: 3.5rem; }
+
+/* ---------- úvod: nová hra / rozehraná hra ---------- */
+
+.start-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; margin: 0 0 2rem; }
+.start-path { padding: 1.3rem 1.4rem; border: 1px solid var(--stone-line); border-radius: 4px; background: var(--stone-2); display: grid; gap: 0.8rem; align-content: start; }
+.create > .start-path { max-width: 38rem; }
+.start-path-new { border-color: var(--torch); }
+.start-path h2 { margin: 0; font-size: 1.4rem; color: var(--parchment); }
+.start-path p { margin: 0; color: #cfc6b4; }
+.start-path > .btn { justify-self: start; text-decoration: none; }
+.create-form { scroll-margin-top: 1rem; }
+.create-form-title { margin: 1rem 0 0; font-size: 1.6rem; color: var(--parchment); border-top: 1px solid var(--stone-line); padding-top: 1.6rem; }
+
+/* ---------- návrat k rozehrané hře ---------- */
+
+.resume-card { max-width: 38rem; padding: 1.4rem 1.6rem; border: 1px solid var(--torch); border-radius: 4px; background: var(--stone-2); }
+.resume-card h2 { margin: 0; font-size: 1.6rem; color: var(--parchment); }
+.resume-prof { margin: 0.2rem 0 1rem; color: var(--torch); font-style: italic; }
+.resume-card dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.9rem 1.4rem; margin: 0; }
+.resume-card dt { font-size: 0.85rem; color: #b8b0a0; }
+.resume-card dd { margin: 0.15rem 0 0; font-weight: 700; color: var(--parchment); }
+.resume-card .resume-code { letter-spacing: 0.06em; color: var(--torch-bright); }
+.resume-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; }
+.resume-actions .btn-primary { font-size: 1.15rem; padding: 1rem 1.8rem; }

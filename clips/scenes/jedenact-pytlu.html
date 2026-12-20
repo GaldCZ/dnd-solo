@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<style>html, body { margin: 0; background: #000; } svg { display: block; }</style>
+<script src="common.js"></script>
+</head>
+<body>
+<svg id="svg" width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Jedenáct pytlů: hrdina počítá vrácené pytle – je jich jedenáct. Z jednoho cizího jde mrazivý opar.
+const C = window.CLIP, ink = C.ink;
+const svg = document.getElementById('svg');
+const N = 11, FROST = 8; // index prokletého pytle
+const xs = Array.from({ length: N }, (_, i) => 150 + i * 98);
+const foreign = new Set([3, 8, 10]); // tři pytle navíc mají jinou látku
+
+let trees = '';
+for (let i = 0; i < 20; i++) trees += C.pine(-20 + i * 70 + C.rand(i + 2) * 20, 330, 110 + C.rand(i + 8) * 50, '#2e5a3a');
+
+svg.innerHTML = `
+<defs>${C.defs()}
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6c9"/><stop offset="1" stop-color="#cfe0e8"/></linearGradient>
+  <radialGradient id="frost" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8f6ff" stop-opacity=".9"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/></radialGradient>
+</defs>
+<g id="cam">
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  ${trees}
+  <path d="M -20 330 L 1300 330 L 1300 720 L -20 720 Z" fill="#5e8a46"/>
+  <!-- kuchyně -->
+  <g transform="translate(640 330)" stroke="${ink}" stroke-width="4">
+    <rect x="-200" y="-150" width="400" height="160" fill="#efe2c4"/>
+    <path d="M -200 -150 L -200 10 M 200 -150 L 200 10 M -200 -70 L 200 -70" stroke="#6a4524" stroke-width="8"/>
+    <path d="M -240 -146 L 0 -260 L 240 -146 Z" fill="#d9b54a"/>
+    <rect x="-46" y="-110" width="92" height="120" fill="#3a2414"/>
+  </g>
+  <path d="M 560 340 Q 600 520 520 720 L 760 720 Q 680 520 720 340 Z" fill="#b8a57a" opacity=".7"/>
+  ${C.grass(350, 3, '#3f6a32')}
+  <g id="sacks"></g>
+  <g id="mist"></g>
+  <g id="marks"></g>
+</g>
+${C.overlays()}
+${C.frame()}`;
+
+const sacksG = document.getElementById('sacks'), mist = document.getElementById('mist'), marks = document.getElementById('marks');
+const cam = document.getElementById('cam');
+
+window.render = (t) => {
+  // po spočítání kamera najede k prokletému pytli
+  const k = Math.min(1, Math.max(0, (t - 7) / 3)), e = k * k * (3 - 2 * k);
+  const fx = xs[FROST], fy = 560;
+  const z = 1 + 0.55 * e;
+  // střed pohledu se posouvá k pytli, ale nikdy tak, aby kamera vyjela za okraj scény
+  const hw = 640 / z, hh = 360 / z;
+  const cx = Math.min(1280 - hw, Math.max(hw, 640 + (fx - 640) * e));
+  const cy = Math.min(720 - hh, Math.max(hh, 360 + (fy - 360) * e * 0.6));
+  cam.setAttribute('transform', `translate(640 360) scale(${z.toFixed(4)}) translate(${(-cx).toFixed(1)} ${(-cy).toFixed(1)})`);
+
+  sacksG.innerHTML = xs.map((x, i) => {
+    const frosted = i === FROST ? Math.min(1, Math.max(0, (t - 6.5) / 2)) : 0;
+    const fill = foreign.has(i) ? '#a89470' : '#c9ab78';
+    return C.sack(x, 600 + (i % 2) * 18, 1.5, fill) +
+      (frosted ? `<g opacity="${frosted.toFixed(2)}"><path d="M ${x - 30} ${590 + (i % 2) * 18} Q ${x} ${560} ${x + 30} ${590 + (i % 2) * 18}" stroke="#e8f6ff" stroke-width="6" fill="none" stroke-dasharray="3 6"/><circle cx="${x}" cy="${532 + (i % 2) * 18}" r="12" fill="#cfeaff" stroke="${ink}" stroke-width="2"/></g>` : '');
+  }).join('');
+
+  // čísla nad pytli, jak je hrdina počítá
+  marks.innerHTML = xs.map((x, i) => {
+    const a = Math.min(1, Math.max(0, (t - 0.5 - i * 0.5) / 0.3));
+    if (!a) return '';
+    const last = i === N - 1;
+    return `<g opacity="${a.toFixed(2)}"><circle cx="${x}" cy="${500 + (i % 2) * 18}" r="${last ? 22 : 17}" fill="${last ? '#b33a2c' : '#efe2c4'}" stroke="${ink}" stroke-width="3"/>
+      <text x="${x}" y="${507 + (i % 2) * 18}" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="${last ? 22 : 18}" fill="${last ? '#fff1c8' : ink}">${i + 1}</text></g>`;
+  }).join('');
+
+  // mrazivý opar a jiskřičky jinovatky nad prokletým pytlem
+  const m = Math.min(1, Math.max(0, (t - 6.5) / 1.5));
+  let s = '';
+  for (let i = 0; i < 8; i++) {
+    const age = (t * 0.25 + i / 8) % 1;
+    s += `<circle cx="${(fx + Math.sin(age * 5 + i) * 20).toFixed(1)}" cy="${(fy - 40 - age * 150).toFixed(1)}" r="${(14 + age * 30).toFixed(1)}" fill="url(#frost)" opacity="${(m * 0.9 * (1 - age)).toFixed(3)}"/>`;
+  }
+  for (let i = 0; i < 12; i++) {
+    const tw = 0.5 + 0.5 * Math.sin(t * 6 + i * 2.3);
+    const x = fx + (C.rand(i + 60) - 0.5) * 90, y = fy - 20 - C.rand(i + 61) * 90;
+    s += `<path d="M ${x.toFixed(1)} ${(y - 6).toFixed(1)} L ${x.toFixed(1)} ${(y + 6).toFixed(1)} M ${(x - 6).toFixed(1)} ${y.toFixed(1)} L ${(x + 6).toFixed(1)} ${y.toFixed(1)}" stroke="#ffffff" stroke-width="2" opacity="${(m * tw).toFixed(2)}"/>`;
+  }
+  mist.innerHTML = s;
+};
+window.render(0);
+</script>
+</body>
+</html>

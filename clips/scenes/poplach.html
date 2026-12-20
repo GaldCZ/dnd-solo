@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<style>html, body { margin: 0; background: #000; } svg { display: block; }</style>
+<script src="common.js"></script>
+</head>
+<body>
+<svg id="svg" width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Poplach: noční ves se probouzí, lidé s pochodněmi vybíhají, skřeti s pytli mizí v lese.
+const C = window.CLIP, ink = C.ink;
+const svg = document.getElementById('svg');
+
+let forest = '';
+for (let i = 0; i < 26; i++) forest += C.pine(-20 + i * 52 + C.rand(i) * 20, 400 + C.rand(i + 5) * 14, 120 + C.rand(i + 9) * 70, i % 2 ? '#14241c' : '#1a2e22');
+let near = '';
+for (let i = 0; i < 6; i++) near += C.pine(1020 + i * 50 + C.rand(i + 30) * 20, 520 + C.rand(i + 31) * 20, 220 + C.rand(i + 32) * 60, '#0f1c15');
+
+svg.innerHTML = `
+<defs>${C.defs()}${C.skyDefs('#0a1230', '#1f2f5e')}${C.torchDefs()}</defs>
+<g id="cam">
+  ${C.nightSky(3, { x: 980, y: 110 })}
+  ${forest}
+  <path d="M -20 410 Q 640 380 1300 410 L 1300 720 L -20 720 Z" fill="#203b26"/>
+  <g id="tents"></g>
+  <!-- kuchyně -->
+  <g transform="translate(860 470)" stroke="${ink}" stroke-width="3">
+    <rect x="-90" y="-70" width="180" height="90" fill="#cbb48a"/>
+    <path d="M -110 -66 L 0 -140 L 110 -66 Z" fill="#c9a24a"/>
+    <rect x="-24" y="-40" width="48" height="60" fill="#2a1a0e"/>
+    <path d="M -24 -40 L 24 20" stroke="#5a3a20"/>
+  </g>
+  ${near}
+  <g id="goblins"></g>
+  <g id="people"></g>
+  ${C.grass(708, 11, '#16301d')}
+</g>
+${C.overlays()}
+${C.frame()}`;
+
+const tents = document.getElementById('tents'), people = document.getElementById('people'), gobs = document.getElementById('goblins');
+const cam = document.getElementById('cam');
+const tentPos = [[120, 470, 120], [260, 455, 105], [400, 470, 125], [540, 450, 100], [680, 465, 115]];
+const runners = [
+  { start: 0.3, y: 600, robe: '#8a2f24', s: 2.0 },
+  { start: 1.1, y: 665, robe: '#3d5fa8', s: 2.4 },
+  { start: 1.9, y: 570, robe: '#2f6b4b', s: 1.7 },
+  { start: 2.8, y: 640, robe: '#6b3a7a', s: 2.2 },
+  { start: 3.7, y: 585, robe: '#8a6a2a', s: 1.8 },
+  { start: 4.9, y: 690, robe: '#3d5fa8', s: 2.6 },
+];
+
+window.render = (t) => {
+  C.twinkle(svg, t);
+  cam.setAttribute('transform', `translate(640 400) scale(1.08) translate(-640 -400) translate(${(20 - t * 4).toFixed(1)} 0)`);
+  // teepee se postupně rozsvěcují
+  tents.innerHTML = tentPos.map(([x, y, h], i) => C.teepee(x, y, h, t > 0.6 + i * 0.7 ? 1 : 0)).join('');
+
+  // lidé s pochodněmi vybíhají a zastaví se u kraje lesa
+  people.innerHTML = runners.map((r, i) => {
+    const tt = Math.max(0, t - r.start);
+    if (t < r.start) return '';
+    const stop = 640 + i * 55;
+    const x = Math.min(-80 + tt * 170, stop);
+    const running = x < stop;
+    const fx = x + 14 * r.s, fy = r.y - 64 * r.s;
+    return C.person(x, r.y, r.s, { robe: r.robe, run: running ? tt * 9 : 0, arm: 1 }) + C.torch(fx + 4 * r.s, fy - 4, t, i);
+  }).join('');
+
+  // skřeti s pytli prchají do lesa a mizí
+  gobs.innerHTML = [0, 1, 2].map((i) => {
+    const x = 900 + i * 70 + t * 45;
+    const op = Math.max(0, Math.min(1, (1130 - x) / 110));
+    return `<g opacity="${op.toFixed(2)}">${C.goblin(x, 505 + i * 12, 1.5, { walk: t * 8 + i })}</g>`;
+  }).join('');
+};
+window.render(0);
+</script>
+</body>
+</html>

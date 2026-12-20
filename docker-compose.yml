@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    container_name: dnd-web
+    env_file: .env
+    ports:
+      - "${PORT:-8095}:3000"
+    volumes:
+      # příběhy, pravidla a nahraná videa
+      - ./data:/app/data
+    restart: unless-stopped
